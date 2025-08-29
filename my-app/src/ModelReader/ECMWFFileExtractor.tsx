@@ -1,0 +1,56 @@
+import React from 'react';
+import { FileInputData } from '../FilenameInputPanelTS';
+import {rawDataItem} from '../FileContentReaderTS'
+
+interface ECMWFFileExtractorProps {
+  data: FileInputData;
+}
+export interface FormattedECMWFData {
+  exampleFilename: string;
+}
+
+const pad2 = (num: number) => num.toString().padStart(2, "0");
+
+
+
+export const processECMWFFileContent = (text: string): rawDataItem[] => {
+  const tempData: rawDataItem[] = [];
+  const lines = text.trim().split(/\r\n|\n|\r/);
+
+  lines.forEach(line => {
+    console.log('START PROCESSING......')
+
+    // console.log('TEXT',text)
+    const sep = line.trim().split(/\s+/);
+    if ( sep[0] !== 'missing') {
+      tempData.push({
+        timestamp: sep[0] + sep[1] + sep[2] + sep[3],
+        RF: sep[5],
+        TT: sep[6],
+        TD: sep[7],
+        RH: sep[10],
+        MSLP: sep[11],
+        TCC: sep[15],
+        TW: sep[16],
+        KI: sep[18],
+        // CAPE: sep[14],
+        UComp: sep[8],
+        VComp: sep[9]
+
+      });
+    }
+  });
+  console.log('TEMP DATA',tempData)
+
+  return tempData;
+};
+
+export const formatECMWFFilename = (data:FileInputData): FormattedECMWFData => {
+  
+  const exampleFilename =  `ECMWF_01_TS_H3D_6hrly_10D_${data.year}${pad2(data.month)}${pad2(data.day)}${data.time}_ECMWF01${data.station}`;
+
+  return {
+    exampleFilename
+  };
+};
+
